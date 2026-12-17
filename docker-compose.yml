@@ -1,0 +1,23 @@
+services:
+  supplychainguard:
+    build: .
+    container_name: supplychainguard
+    ports:
+      - "8000:8000"
+    # Copy .env.example to .env and populate your secrets before running.
+    # env_file must point to .env (not .env.example which is tracked by git).
+    env_file:
+      - .env
+    environment:
+      - SCG_HOST=0.0.0.0
+      - SCG_PORT=8000
+    volumes:
+      - scg_data:/app/data/cloud_archive
+      - scg_keys:/app/.keys
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  scg_data:
+  scg_keys:
