@@ -76,17 +76,15 @@ def test_editable_installs_and_url_lines_are_skipped():
     assert "mypkg" not in names
 
 
-def test_json_heuristic_operator_precedence(tmp_path):
-    """package.json with a 'packages' key must not be mis-classified as package-lock (L-4)."""
+def test_json_heuristic_operator_precedence():
+    """Generic JSON file with a 'packages' string map must not be misclassified as package-lock."""
     pkg_json = {
         "name": "my-app",
-        "packages": {"lodash": "^4.17.21"},  # unusual but valid custom field
+        "packages": {"lodash": "^4.17.21"},
         "dependencies": {"express": "^4.18.0"},
     }
-    # The heuristic must not treat this as a lockfile just because "packages" is present
-    # when the values are strings (not lockfile-style objects)
-    # This exercises the parenthesized isinstance guard
-    eco, fmt, nodes = parse_manifest("package.json", json.dumps(pkg_json))
+    eco, fmt, nodes = parse_manifest("manifest.json", json.dumps(pkg_json))
     assert eco == Ecosystem.NPM
+    assert fmt == "package.json"
     names = {n.name for n in nodes}
     assert "express" in names

@@ -125,7 +125,8 @@ class CloudSyncClient:
             bucket = self.settings.ibm_cos_bucket
             object_key = f"scans/{scan_id}/bundle.intoto.json"
             canonical_uri = f"/{bucket}/{object_key}"
-            region = "us-south"
+            host_parts = host.split(".")
+            region = host_parts[1] if len(host_parts) >= 3 and host_parts[0] == "s3" else "us-south"
             service = "s3"
 
             now = datetime.now(timezone.utc)

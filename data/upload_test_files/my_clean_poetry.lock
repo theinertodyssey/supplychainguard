@@ -1,0 +1,27 @@
+# Clean Python Poetry Lockfile (for manual upload demo)
+[[package]]
+name = "fastapi"
+version = "0.115.6"
+category = "main"
+
+[package.dependencies]
+pydantic = ">=2.7.0"
+starlette = ">=0.40.0"
+
+[[package]]
+name = "pydantic"
+version = "2.10.3"
+category = "main"
+
+[[package]]
+name = "starlette"
+version = "0.41.3"
+category = "main"
+
+[package.dependencies]
+anyio = ">=3.4.0"
+
+[[package]]
+name = "anyio"
+version = "4.6.2"
+category = "main"

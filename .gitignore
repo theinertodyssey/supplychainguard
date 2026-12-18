@@ -10,11 +10,14 @@
 # Local Databases & Generated Runtime Artifacts
 *.db
 *.db-journal
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
 data/cloud_archive/
 logs/
 *.log
+resource/ibm bob ss/
 
 # Python
 __pycache__/

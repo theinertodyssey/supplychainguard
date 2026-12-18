@@ -107,12 +107,12 @@ def parse_manifest(filename: str, content: str) -> tuple[Ecosystem, str, list[De
     if stripped.startswith("{"):
         try:
             obj = json.loads(content)
-            # Explicit parentheses fix an operator-precedence bug: `and` binds
-            # tighter than `or`, so without parens the isinstance() guard only
-            # applied to the `"dependencies" in obj` branch, not the full condition.
             if (
                 "lockfileVersion" in obj
-                or "packages" in obj
+                or (
+                    "packages" in obj
+                    and isinstance(next(iter(obj.get("packages", {}).values()), None), dict)
+                )
                 or (
                     "dependencies" in obj
                     and isinstance(next(iter(obj.get("dependencies", {}).values()), None), dict)

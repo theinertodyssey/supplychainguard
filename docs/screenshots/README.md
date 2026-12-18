@@ -1,10 +1,10 @@
-# Screenshots Capture Guide (IBM Bob, PPT & GitHub)
+# Screenshots Capture Guide (Web UI, IBM Bob & PPT)
 
-Capture and save the following PNG screenshots here before pushing to GitHub and assembling your PPT:
+## Web UI Screenshots (Embedded in `README.md`)
+* `01-dashboard-overview.png` — Overview & Triage Command Center (Risk Gauge, Severity Donut, Policy Gate, Priority Findings Queue).
+* `02-new-scan-scenarios.png` — New Scan Upload Dropzone & 4 Curated Demo/Attack Scenario Cards.
+* `03-dependency-graph-cves.png` — Interactive Dependency Attack-Path Graph with Bezier Lineage Connectors & Filtered CVE Table.
+* `04-intoto-tamper-detection.png` — Cryptographic Provenance Chain (`in-toto v1 + DSSEv1 Ed25519`) detecting SBOM tampering in real time.
 
-1. `01-ibm-bob-code.png` — `src/supplychainguard/attestation.py` or `risk_engine.py` open in **IBM Bob**.
-2. `02-ibm-bob-debug.png` — Active breakpoint / debugger or `pytest` passing inside **IBM Bob**.
-3. `03-dashboard-overview.png` — Web UI **Overview & Triage** view after clicking **Run Demo Scenarios**.
-4. `04-cve-lineage-drawer.png` — **Dependencies & CVEs** view with the slide-over finding drawer open showing `root -> parent -> child` path and remediation command.
-5. `05-intoto-tamper-alert.png` — **SBOM & in-toto Proof** view showing `VERIFIED` and then `INTEGRITY BREACH DETECTED` after clicking **Simulate SBOM Tampering**.
-6. `06-ibm-cloud-sync.png` — **Policy & IBM Cloud** view showing active cloud sync target and Ed25519 key fingerprint.
+## IBM Bob Proof Screenshots (For Academic / ICT Academy PPT)
+Saved locally in `resource/ibm bob ss/` for your project presentation slides (source exploration, `pytest` execution, and debugging inside IBM Bob).

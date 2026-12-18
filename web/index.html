@@ -3,158 +3,302 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SupplyChainGuard — SBOM, CVE Risk & in-toto Attestation</title>
+  <title>SupplyChainGuard — SBOM, CVE Risk &amp; in-toto Attestation</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <div class="app-shell">
+    <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-icon">SCG</div>
-        <div>
+        <div class="brand-logo">
+          <img src="/static/logo.svg" alt="SupplyChainGuard" class="brand-logo-img" />
+        </div>
+        <div class="brand-text">
           <div class="brand-name">SupplyChainGuard</div>
-          <div class="brand-sub">SBOM &amp; in-toto Attestor</div>
+          <div class="brand-sub">SBOM &amp; in-toto DSSE</div>
         </div>
       </div>
 
       <nav class="nav-list" aria-label="Primary Navigation">
-        <button class="nav-btn active" data-view="overview">Overview &amp; Triage</button>
-        <button class="nav-btn" data-view="scanner">New Scan</button>
-        <button class="nav-btn" data-view="findings">Dependencies &amp; CVEs</button>
-        <button class="nav-btn" data-view="attestation">SBOM &amp; in-toto Proof</button>
-        <button class="nav-btn" data-view="settings">Policy &amp; IBM Cloud</button>
+        <button type="button" class="nav-btn active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Overview &amp; Triage</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="scanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+          <span>New Scan</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="findings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.5 7.5L11 15M15.5 7.5L13 15"/></svg>
+          <span>Graph &amp; CVEs</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="attestation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <span>SBOM &amp; in-toto Proof</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>Policy &amp; IBM Cloud</span>
+        </button>
       </nav>
 
       <div class="sidebar-section">
-        <div class="sidebar-label">Recent Scans</div>
+        <div class="sidebar-section-head">
+          <span class="sidebar-label">Scan History</span>
+          <span id="scan-count-pill" class="pill-count">0</span>
+        </div>
         <div id="scan-history-list" class="scan-history"></div>
       </div>
 
       <div class="sidebar-footer">
-        <div class="status-pill" id="cloud-status-pill">Cloud: checking...</div>
-        <div class="key-fp" id="sidebar-key-fp">Key: loading...</div>
+        <div class="footer-row">
+          <span class="dot-live"></span>
+          <span id="cloud-status-pill" class="status-pill">Cloud: checking...</span>
+        </div>
+        <div class="key-fp" id="sidebar-key-fp">Ed25519: loading...</div>
       </div>
     </aside>
 
+    <!-- MAIN WORKSPACE -->
     <main class="main-content">
       <header class="topbar">
-        <div>
-          <h1 id="active-project-title">Supply-Chain Security Dashboard</h1>
-          <p id="active-project-meta" class="muted">Run a scan or launch a live demo scenario to inspect SBOM, CVEs, and Ed25519 in-toto attestations.</p>
+        <div class="topbar-title-group">
+          <div class="breadcrumb" id="active-breadcrumb">WORKSPACE / OVERVIEW &amp; TRIAGE</div>
+          <h1 id="active-project-title">Supply-Chain Security Command Center</h1>
+          <p id="active-project-meta" class="muted">Upload a manifest or launch the 4-scenario simulator to inspect transitive CVEs, CycloneDX 1.5 SBOMs, and Ed25519 in-toto proofs.</p>
         </div>
         <div class="topbar-actions">
-          <button id="btn-run-demo" class="btn btn-primary">Run Demo Scenarios</button>
-          <button id="btn-reset-demo" class="btn btn-ghost">Reset State</button>
+          <button type="button" id="btn-go-scan" class="btn btn-secondary">+ Custom Scan</button>
+          <button type="button" id="btn-run-demo" class="btn btn-primary">Run 4 Demo Scenarios</button>
+          <button type="button" id="btn-reset-demo" class="btn btn-ghost" title="Clear all stored scans">Reset</button>
         </div>
       </header>
 
       <div id="toast-banner" class="toast hidden" role="status"></div>
 
-      <!-- VIEW 1: OVERVIEW -->
+      <!-- VIEW 1: OVERVIEW & TRIAGE -->
       <section id="view-overview" class="view active">
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Composite Risk Score</div>
-            <div class="kpi-value" id="kpi-risk">—</div>
-            <div class="kpi-sub" id="kpi-policy">Policy: —</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Packages (Direct / Transitive)</div>
-            <div class="kpi-value" id="kpi-packages">—</div>
-            <div class="kpi-sub" id="kpi-ecosystem">Ecosystem: —</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Critical / High CVEs</div>
-            <div class="kpi-value" id="kpi-crit-high">—</div>
-            <div class="kpi-sub" id="kpi-total-vulns">Total findings: —</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">in-toto DSSE Attestation</div>
-            <div class="kpi-value" id="kpi-attestation">—</div>
-            <div class="kpi-sub" id="kpi-cloud-sync">Cloud: —</div>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="panel">
-            <div class="panel-header">
-              <h2>Severity Breakdown</h2>
-              <span class="badge badge-neutral" id="severity-total-badge">0 findings</span>
+        <div id="empty-hero" class="hero-card hidden">
+          <div class="hero-text">
+            <div class="hero-brand-row">
+              <img src="/static/logo.svg" alt="" class="hero-shield" />
+              <span class="badge badge-info">READY FOR ANALYSIS</span>
             </div>
-            <div id="severity-bars" class="severity-bars"></div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h2>Policy Gate Evaluation</h2>
-              <span id="policy-gate-badge" class="badge badge-neutral">PENDING</span>
+            <h2>Audit Software Dependencies &amp; Verify Cryptographic Provenance</h2>
+            <p class="muted">Scan Python or Node.js manifests in one click to trace hidden transitive vulnerability paths, detect typosquatted packages, export CycloneDX 1.5 SBOMs, and test Ed25519 DSSE tamper detection.</p>
+            <div class="hero-actions">
+              <button type="button" id="hero-run-demo" class="btn btn-primary btn-lg">Launch 4 Live Scenarios</button>
+              <button type="button" id="hero-new-scan" class="btn btn-secondary btn-lg">Upload Your Own Manifest</button>
             </div>
-            <ul id="policy-reasons-list" class="reasons-list">
-              <li class="muted">Select or run a scan to view policy gate diagnostics.</li>
-            </ul>
-            <div class="quick-links">
-              <button class="btn btn-secondary" data-jump="findings">Inspect Findings &amp; Lineage</button>
-              <button class="btn btn-secondary" data-jump="attestation">Verify in-toto DSSE</button>
+          </div>
+          <div class="hero-steps">
+            <div class="mini-step">
+              <div class="mini-step-num">01</div>
+              <div><strong>Parse Dependency Graph</strong><span>Resolves direct &amp; nested transitive lineage + typosquatting</span></div>
+            </div>
+            <div class="mini-step">
+              <div class="mini-step-num">02</div>
+              <div><strong>Map Risk &amp; Policy Gate</strong><span>CVSS v3.1 + CISA KEV + CWE &amp; MITRE ATT&amp;CK scoring</span></div>
+            </div>
+            <div class="mini-step">
+              <div class="mini-step-num">03</div>
+              <div><strong>Sign in-toto DSSE Proof</strong><span>Ed25519 signature binds input manifest SHA-256 to SBOM</span></div>
             </div>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="panel-header">
-            <h2>Top Risk Findings</h2>
-            <span class="muted small">Sorted by composite score (CVSS + KEV + Graph Exposure + Typosquat)</span>
+        <div id="overview-content">
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-gauge-card">
+              <div class="gauge-wrap">
+                <svg class="risk-gauge" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="gauge-bg" cx="60" cy="60" r="48" />
+                  <circle id="gauge-arc" class="gauge-arc" cx="60" cy="60" r="48" stroke-dasharray="301.59" stroke-dashoffset="301.59" />
+                </svg>
+                <div class="gauge-center">
+                  <span id="kpi-risk" class="gauge-num">—</span>
+                  <span class="gauge-unit">/ 100</span>
+                </div>
+              </div>
+              <div class="gauge-meta">
+                <div class="kpi-label">Composite Risk</div>
+                <div id="kpi-policy" class="kpi-sub">Policy: —</div>
+              </div>
+            </div>
+
+            <div class="kpi-card kpi-accent-blue">
+              <div class="kpi-head">
+                <div class="kpi-label">Dependency Surface</div>
+                <span class="kpi-chip chip-blue">SBOM</span>
+              </div>
+              <div class="kpi-value" id="kpi-packages">—</div>
+              <div class="exposure-bar" id="exposure-mini-bar" title="Direct vs Transitive ratio">
+                <div class="exposure-direct" id="bar-direct" style="width:50%"></div>
+                <div class="exposure-trans" id="bar-trans" style="width:50%"></div>
+              </div>
+              <div class="kpi-sub" id="kpi-ecosystem">Ecosystem: —</div>
+            </div>
+
+            <div class="kpi-card kpi-accent-red">
+              <div class="kpi-head">
+                <div class="kpi-label">Critical &amp; High CVEs</div>
+                <span class="kpi-chip chip-red">OSV</span>
+              </div>
+              <div class="kpi-value" id="kpi-crit-high">—</div>
+              <div class="kpi-sub" id="kpi-total-vulns">Total findings: —</div>
+            </div>
+
+            <div class="kpi-card kpi-accent-green">
+              <div class="kpi-head">
+                <div class="kpi-label">in-toto DSSE Proof</div>
+                <span class="kpi-chip chip-green">Ed25519</span>
+              </div>
+              <div class="kpi-value" id="kpi-attestation">—</div>
+              <div class="kpi-sub" id="kpi-cloud-sync">Cloud: —</div>
+            </div>
           </div>
-          <div id="overview-top-findings" class="table-wrap"></div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Vulnerability Severity Distribution</h2>
+                  <span class="muted small">Click any severity row to filter findings</span>
+                </div>
+                <span class="badge badge-neutral" id="severity-total-badge">0 findings</span>
+              </div>
+              <div class="sev-visual-grid">
+                <div class="donut-wrap">
+                  <svg id="severity-donut" class="sev-donut" viewBox="0 0 120 120"></svg>
+                  <div class="donut-center">
+                    <strong id="donut-total">0</strong>
+                    <span>CVEs</span>
+                  </div>
+                </div>
+                <div id="severity-bars" class="severity-bars"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>CI/CD Policy Gate Verdict</h2>
+                  <span class="muted small">Automated threshold &amp; supply-chain integrity checks</span>
+                </div>
+                <span id="policy-gate-badge" class="badge badge-neutral">PENDING</span>
+              </div>
+              <div id="policy-banner" class="policy-banner">
+                <ul id="policy-reasons-list" class="reasons-list">
+                  <li class="muted">Select or run a scan to view policy gate diagnostics.</li>
+                </ul>
+              </div>
+              <div class="quick-links">
+                <button type="button" class="btn btn-secondary" data-jump="findings">Inspect Graph &amp; Lineage</button>
+                <button type="button" class="btn btn-primary" data-jump="attestation">Test Tamper Detection</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Priority Findings Queue</h2>
+                <span class="muted small">Click any finding row to inspect lineage, CWE/MITRE ATT&amp;CK mapping, and remediation</span>
+              </div>
+              <button type="button" class="btn btn-secondary small-btn" data-jump="findings">View Graph &amp; All Findings →</button>
+            </div>
+            <div id="overview-top-findings" class="table-wrap"></div>
+          </div>
         </div>
       </section>
 
       <!-- VIEW 2: NEW SCAN -->
       <section id="view-scanner" class="view">
-        <div class="grid-2">
+        <div class="grid-2 scanner-grid">
           <div class="panel">
             <div class="panel-header">
-              <h2>Scan Manifest or Lockfile</h2>
+              <div>
+                <h2>Scan Manifest or Lockfile</h2>
+                <span class="muted small">Upload your own file or paste dependencies below</span>
+              </div>
+              <span class="badge badge-info">PyPI &amp; npm</span>
             </div>
             <form id="scan-form" class="form-stack">
-              <label>
-                <span>Project Name</span>
-                <input type="text" id="input-project-name" value="my-microservice" required maxlength="120" />
-              </label>
-              <label>
-                <span>Manifest Filename</span>
-                <input type="text" id="input-filename" value="requirements.txt" required maxlength="120" />
-              </label>
-              <label>
-                <span>Upload Local File (Optional)</span>
-                <input type="file" id="input-file-upload" accept=".txt,.json,.lock" />
-              </label>
+              <div class="form-row-2">
+                <label>
+                  <span>Project Name</span>
+                  <input type="text" id="input-project-name" value="my-microservice" required maxlength="120" />
+                </label>
+                <label>
+                  <span>Manifest Filename</span>
+                  <input type="text" id="input-filename" value="requirements.txt" required maxlength="120" />
+                </label>
+              </div>
+
+              <div id="dropzone" class="dropzone">
+                <input type="file" id="input-file-upload" accept=".txt,.json,.lock" class="dropzone-input" />
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div class="dropzone-label">
+                  <strong>Drop manifest file here</strong> or click to browse
+                  <span class="muted small">requirements.txt · poetry.lock · package.json · package-lock.json (max 2 MiB)</span>
+                </div>
+              </div>
+
               <label>
                 <span>Manifest Content</span>
-                <textarea id="input-content" rows="11" placeholder="flask==2.2.2&#10;requests==2.28.1&#10;pyyaml==5.3.1" required></textarea>
+                <textarea id="input-content" rows="10" placeholder="flask==2.2.2&#10;requests==2.28.1&#10;pyyaml==5.3.1" required></textarea>
               </label>
               <label class="checkbox-row">
                 <input type="checkbox" id="input-live-osv" />
-                <span>Also query live OSV.dev API (falls back safely to offline DB if offline)</span>
+                <span>Enrich with live OSV.dev API (falls back safely to offline intelligence if unreachable)</span>
               </label>
-              <button type="submit" class="btn btn-primary">Generate SBOM, Risk Map &amp; DSSE Attestation</button>
+              <button type="submit" class="btn btn-primary btn-lg">Generate SBOM, Risk Map &amp; Signed Attestation</button>
             </form>
           </div>
 
           <div class="panel">
             <div class="panel-header">
-              <h2>Synthetic Demo &amp; Attack Scenarios</h2>
+              <div>
+                <h2>Synthetic Demo &amp; Attack Scenarios</h2>
+                <span class="muted small">Inspect in editor or execute immediately</span>
+              </div>
+              <span class="badge badge-neutral">4 Curated Cases</span>
             </div>
-            <p class="muted small">Click any scenario below to load its manifest into the scanner or run it immediately.</p>
             <div id="samples-list" class="sample-cards"></div>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 3: FINDINGS & DEPENDENCIES -->
+      <!-- VIEW 3: GRAPH, DEPENDENCIES & CVES -->
       <section id="view-findings" class="view">
         <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Interactive Dependency Attack-Path Graph</h2>
+              <span class="muted small">Click any vulnerable node to inspect its CVEs or filter the table below</span>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><i class="dot crit"></i>Critical / Typosquat</span>
+              <span class="legend-item"><i class="dot high"></i>High</span>
+              <span class="legend-item"><i class="dot med"></i>Medium</span>
+              <span class="legend-item"><i class="dot low"></i>Clean</span>
+            </div>
+          </div>
+          <div id="dependency-graph-canvas" class="graph-canvas"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>CVE &amp; Risk Findings</h2>
+            <button type="button" id="btn-clear-filters" class="btn btn-ghost small-btn">Clear Filters</button>
+          </div>
           <div class="filter-bar">
-            <input type="search" id="filter-search" placeholder="Search package, CVE/GHSA, CWE, or path..." />
+            <input type="search" id="filter-search" placeholder="Search package, CVE/GHSA, CWE, or lineage path..." />
             <select id="filter-severity">
               <option value="ALL">All Severities</option>
               <option value="CRITICAL">Critical</option>
@@ -173,8 +317,10 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h2>Resolved Dependency Graph &amp; License Inventory</h2>
-            <span class="muted small">Highlights typosquatting heuristics and copyleft license exposure</span>
+            <div>
+              <h2>Full Component &amp; License Inventory</h2>
+              <span class="muted small">Flags Levenshtein typosquatting suspects and copyleft GPL/AGPL exposure</span>
+            </div>
           </div>
           <div id="dependencies-table-wrap" class="table-wrap"></div>
         </div>
@@ -184,31 +330,42 @@
       <section id="view-attestation" class="view">
         <div class="panel">
           <div class="panel-header">
-            <h2>Cryptographic Provenance &amp; Tamper Detection</h2>
+            <div>
+              <h2>Cryptographic Provenance Chain (in-toto v1 + DSSEv1)</h2>
+              <span class="muted small">Verify Ed25519 signature and SHA-256 subject binding, or simulate supply-chain tampering</span>
+            </div>
             <div class="btn-group">
-              <button id="btn-verify-intact" class="btn btn-primary">Verify Attestation Signature</button>
-              <button id="btn-simulate-tamper" class="btn btn-danger">Simulate SBOM Tampering</button>
-              <button id="btn-download-sbom" class="btn btn-secondary">Download CycloneDX SBOM</button>
-              <button id="btn-download-intoto" class="btn btn-secondary">Download .intoto.json</button>
+              <button type="button" id="btn-verify-intact" class="btn btn-primary">Verify Signature &amp; Digests</button>
+              <button type="button" id="btn-simulate-tamper" class="btn btn-danger">Simulate SBOM Tampering</button>
+              <button type="button" id="btn-download-sbom" class="btn btn-secondary">Download .cdx.json</button>
+              <button type="button" id="btn-download-intoto" class="btn btn-secondary">Download .intoto.json</button>
             </div>
           </div>
+
+          <div id="provenance-pipeline" class="prov-pipeline"></div>
           <div id="verification-result-box" class="verify-box">
-            <div class="muted">Run or select a scan to inspect and cryptographically verify its Ed25519 DSSE envelope.</div>
+            <div class="muted">Select or run a scan to inspect and verify its cryptographic DSSE attestation.</div>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="panel">
             <div class="panel-header">
-              <h2>Decoded in-toto Statement v1</h2>
-              <span class="badge badge-info">application/vnd.in-toto+json</span>
+              <div>
+                <h2>Decoded in-toto Statement v1</h2>
+                <span class="badge badge-info">application/vnd.in-toto+json</span>
+              </div>
+              <button type="button" id="btn-copy-statement" class="btn btn-secondary small-btn">Copy JSON</button>
             </div>
             <pre id="intoto-statement-json" class="code-viewer">{}</pre>
           </div>
           <div class="panel">
             <div class="panel-header">
-              <h2>DSSEv1 Envelope &amp; CycloneDX Summary</h2>
-              <span class="badge badge-neutral">Ed25519</span>
+              <div>
+                <h2>DSSEv1 Signed Envelope</h2>
+                <span class="badge badge-neutral">Ed25519 PAE</span>
+              </div>
+              <button type="button" id="btn-copy-envelope" class="btn btn-secondary small-btn">Copy JSON</button>
             </div>
             <pre id="dsse-envelope-json" class="code-viewer">{}</pre>
           </div>
@@ -220,26 +377,30 @@
         <div class="grid-2">
           <div class="panel">
             <div class="panel-header">
-              <h2>CI/CD Security Policy Gate Thresholds</h2>
+              <h2>CI/CD Policy Gate Thresholds</h2>
+              <span class="badge badge-neutral">Runtime Config</span>
             </div>
+            <p class="muted small">Adjust thresholds for live demos. Changes apply in-memory for this session; set <code>SCG_MAX_*</code> env vars for permanent config.</p>
             <form id="policy-form" class="form-stack">
+              <div class="form-row-2">
+                <label>
+                  <span>Max Critical CVEs</span>
+                  <input type="number" id="policy-max-critical" min="0" value="0" />
+                </label>
+                <label>
+                  <span>Max High CVEs</span>
+                  <input type="number" id="policy-max-high" min="0" value="2" />
+                </label>
+              </div>
               <label>
-                <span>Max Allowed Critical CVEs</span>
-                <input type="number" id="policy-max-critical" min="0" value="0" />
-              </label>
-              <label>
-                <span>Max Allowed High CVEs</span>
-                <input type="number" id="policy-max-high" min="0" value="2" />
-              </label>
-              <label>
-                <span>Max Allowed Composite Risk Score (0–100)</span>
+                <span>Max Composite Risk Score (0–100)</span>
                 <input type="number" id="policy-max-risk" min="0" max="100" step="1" value="70" />
               </label>
               <label class="checkbox-row">
                 <input type="checkbox" id="policy-fail-copyleft" />
-                <span>Fail policy gate on High-Risk Copyleft licenses (GPL/AGPL)</span>
+                <span>Fail policy gate on High-Risk Copyleft licenses (GPL / AGPL)</span>
               </label>
-              <button type="submit" class="btn btn-primary">Save Policy Thresholds</button>
+              <button type="submit" class="btn btn-primary">Apply Policy Thresholds</button>
             </form>
           </div>
 
@@ -263,7 +424,7 @@
           <span id="drawer-sev-badge" class="badge">CRITICAL</span>
           <h2 id="drawer-title">CVE Details</h2>
         </div>
-        <button id="drawer-close" class="btn btn-ghost">Close</button>
+        <button type="button" id="drawer-close" class="btn btn-ghost">Close</button>
       </div>
       <div id="drawer-body" class="drawer-body"></div>
     </div>

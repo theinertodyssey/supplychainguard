@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 from pathlib import Path
+from typing import Iterator
 
 from supplychainguard.models import ScanRecord, ScanSummary
 
@@ -16,14 +18,14 @@ class ScanStore:
         self.db_path = db_path
         self._init_db()
 
-    def _connect(self) -> sqlite3.Connection:
-        # check_same_thread=False is safe here because every public method opens
-        # its own short-lived connection; we never share a connection across threads.
-        # timeout=15 gives concurrent writers up to 15 s to wait for a WAL write lock
-        # before raising OperationalError, preventing silent data loss under load.
+    @contextlib.contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(self.db_path, check_same_thread=False, timeout=15)
         conn.row_factory = sqlite3.Row
-        return conn
+        try:
+            yield conn
+        finally:
+            conn.close()
 
     def _init_db(self) -> None:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)

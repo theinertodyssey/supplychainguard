@@ -165,31 +165,34 @@ class AdvisoryEngine:
             return []
 
         live_matches: list[tuple[DependencyNode, dict[str, Any]]] = []
+        sev_label_scores = {"CRITICAL": 9.5, "HIGH": 7.8, "MODERATE": 5.5, "MEDIUM": 5.5, "LOW": 3.1}
         for node, entry in zip(nodes, results):
             for vuln in entry.get("vulns", [])[:5]:
                 vuln_id = vuln.get("id", "OSV-UNKNOWN")
-
-                # Extract the highest CVSS score from the OSV severity array.
-                # OSV provides severity as a list of {type, score} dicts where
-                # type is "CVSS_V3" / "CVSS_V2" and score is the vector string.
-                # We parse the base score from the vector suffix (e.g. "9.8" at end).
-                # Hardcoding 7.5 previously caused critical advisories to be
-                # misclassified as HIGH, bypassing max_critical policy gates.
-                cvss_score = 7.5  # conservative fallback
+                cvss_score = 7.5
                 cvss_vector = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+
                 for sev_entry in vuln.get("severity", []):
                     raw_vector = str(sev_entry.get("score", ""))
                     if raw_vector.startswith("CVSS:"):
+                        cvss_vector = raw_vector
                         try:
-                            # CVSS vector strings end with the base score in some
-                            # OSV responses; fall back to parsing the type field.
                             parsed_score = float(sev_entry.get("base_score", 0) or 0)
                             if parsed_score > 0:
                                 cvss_score = parsed_score
-                                cvss_vector = raw_vector
                                 break
                         except (ValueError, TypeError):
                             pass
+                        # Derive conservative base score from CVSS v3 impact metrics when base_score is omitted
+                        if "C:H/I:H/A:H" in raw_vector and "AV:N" in raw_vector and "PR:N" in raw_vector:
+                            cvss_score = 9.8
+                        elif "C:H/I:H" in raw_vector or "I:H/A:H" in raw_vector:
+                            cvss_score = 8.2
+                        break
+                else:
+                    db_sev = str((vuln.get("database_specific") or {}).get("severity", "")).upper()
+                    if db_sev in sev_label_scores:
+                        cvss_score = sev_label_scores[db_sev]
 
                 live_matches.append(
                     (

@@ -1,0 +1,13 @@
+{
+  "name": "campus-events-api",
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "^4.18.2",
+    "axios": "^1.4.0",
+    "jsonwebtoken": "^8.5.1",
+    "lodash": "^4.17.19"
+  },
+  "devDependencies": {
+    "semver": "^7.3.8"
+  }
+}

@@ -278,29 +278,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         def serve_index() -> FileResponse:
             return FileResponse(cfg.web_dir / "index.html")
 
+        @app.get("/favicon.ico")
+        def serve_favicon() -> FileResponse:
+            resource_svg = cfg.project_root / "resource" / "security-svgrepo-com.svg"
+            target = resource_svg if resource_svg.is_file() else (cfg.web_dir / "logo.svg")
+            return FileResponse(target, media_type="image/svg+xml")
+
         app.mount("/static", StaticFiles(directory=str(cfg.web_dir)), name="static")
 
     return app
 
 
-# Lazily created application instance for 'supplychainguard.api:app' entry point.
-# Using a module-level variable avoids double-initialization when uvicorn imports
-# this module AND the CLI creates its own app via create_app(settings).
-_app: FastAPI | None = None
-
-
-def _get_app() -> FastAPI:
-    """Return the shared module-level application, creating it on first access."""
-    global _app
-    if _app is None:
-        _app = create_app()
-    return _app
-
-
 # Proxy object so 'uvicorn supplychainguard.api:app' works without eager init.
-# FastAPI dispatches requests through __call__, so a thin wrapper is sufficient.
 class _LazyApp:
-    """Defers create_app() until the first incoming request."""
+    """Defers create_app() until first ASGI call or attribute access."""
 
     def __init__(self) -> None:
         self._inner: FastAPI | None = None
@@ -309,6 +300,9 @@ class _LazyApp:
         if self._inner is None:
             self._inner = create_app()
         return self._inner
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._ensure(), name)
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:  # type: ignore[override]
         await self._ensure()(scope, receive, send)
